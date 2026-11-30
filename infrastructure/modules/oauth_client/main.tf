@@ -61,6 +61,8 @@ resource "github_dependabot_secret" "oauth_name" {
 }
 
 resource "github_actions_secret" "oauth_url" {
+  # Off where another module already owns the repository's Actions secret OAUTH_URL (the console_oauth module).
+  count            = var.manage_oauth_url_actions_secret ? 1 : 0
   repository       = var.repository_name
   secret_name      = "OAUTH_URL"
   plaintext_value  = "https://sso.by.vincent.mahn.ke/realms/sso.by.vincent.mahn.ke"
@@ -115,4 +117,9 @@ resource "github_dependabot_secret" "oauth_client_secret" {
   repository      = var.repository_name
   secret_name     = "OAUTH_CLIENT_SECRET"
   plaintext_value = keycloak_openid_client.openid_client.client_secret
+}
+
+moved {
+  from = github_actions_secret.oauth_url
+  to   = github_actions_secret.oauth_url[0]
 }

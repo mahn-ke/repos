@@ -46,3 +46,9 @@ variable "user_vimaster" {
   description = "GitHub user ID for ViMaSter"
   type        = string
 }
+
+variable "manage_oauth_url_actions_secret" {
+  description = "Whether this module writes the repository's Actions secret OAUTH_URL (false where console_oauth already does)"
+  type        = bool
+  default     = true
+}

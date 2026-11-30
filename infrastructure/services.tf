@@ -100,6 +100,21 @@ locals {
           "https://reports.by.vincent.mahn.ke/*"
         ]
       }
+      # Admin pages of the Hackertours console services; their OAUTH_URL Actions secret comes from highscores_console_oauth.
+      "highscores.hackertours" = {
+        display_name                    = "Hackertours Highscores"
+        manage_oauth_url_actions_secret = false
+        valid_redirect_urls = [
+          "https://highscores.hackertours.by.vincent.mahn.ke/admin/callback"
+        ]
+      }
+      "ratings.hackertours" = {
+        display_name                    = "Hackertours Ratings"
+        manage_oauth_url_actions_secret = false
+        valid_redirect_urls = [
+          "https://ratings.hackertours.by.vincent.mahn.ke/admin/callback"
+        ]
+      }
       "paperless" = {
         display_name = "Paperless"
       }
@@ -241,6 +256,8 @@ module "oauth_client" {
   web_origins                = lookup(each.value, "web_origins", [])
   display_name               = each.value.display_name
   user_vimaster              = data.github_user.current.id
+
+  manage_oauth_url_actions_secret = lookup(each.value, "manage_oauth_url_actions_secret", true)
 }
 
 module "nodejs" {
