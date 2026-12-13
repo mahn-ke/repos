@@ -66,6 +66,9 @@ locals {
       "editor.photos" = {
         uptime_path = "/healthz"
       }
+      "wazuh" = {
+        uptime_path = "/app/login"
+      }
     } : replace("${key}.by.vincent", ".", "-") => value
   }
   oauth_clients = {
@@ -207,6 +210,13 @@ locals {
       matchManagers     = ["npm"]
       matchPackageNames = ["@babel/core", "@babel/eslint-parser", "@babel/preset-env"]
       allowedVersions   = "<8.0.0"
+    }]
+    "wazuh-by-vincent" = [{
+      description       = "Manager, indexer and dashboard must run the same version, and agents must not be newer; upgrade them together after review"
+      matchDatasources  = ["docker"]
+      matchPackageNames = ["wazuh/wazuh-manager", "wazuh/wazuh-indexer", "wazuh/wazuh-dashboard"]
+      groupName         = "Wazuh"
+      automerge         = false
     }]
   }
 }
