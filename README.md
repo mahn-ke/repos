@@ -35,6 +35,10 @@ stops. The default workspace's state before each run is kept in workspace
 `migration-backup-<run id>`. Until every service is migrated, plans of the default workspace and of
 services not yet migrated fail on purpose.
 
+Once every service is migrated, run the workflow with `delete_backups` to delete the backup
+workspaces; it refuses while the default workspace still holds per-service state or a service's
+workspace is empty.
+
 ## Removing a service
 
 Removing a service from `infrastructure/services.tf` deletes its repository when the deploy applies.

@@ -3,6 +3,7 @@
 //   list              which workspaces a change has to plan (called by the shared deploy template)
 //   guard <workspace> refuse to plan a workspace whose state is still in the default workspace
 //   migrate <keys>    move services from the default workspace into their own ("all" or a comma list)
+//   delete-backups    delete the migration-backup-* workspaces once every service is migrated
 //
 // State files hold secrets: they stay in the runner's temporary directory and are never uploaded.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -306,10 +307,30 @@ function migrate(selection) {
   rmSync(work, { recursive: true, force: true });
 }
 
+export const isMigrationBackup = name => /^migration-backup-\d+$/.test(name);
+
+// Only when the migration is complete: the backups are the last copy of the single state
+function deleteBackups() {
+  const pending = pendingInDefault(stateList(sharedWorkspace));
+  if (pending.length) throw new Error(`The default workspace still holds ${pending.length} per-service resources; keep the backups`);
+  const services = JSON.parse(terraform(['console'], { cwd: 'infrastructure', input: 'jsonencode(keys(local.services))\n', stdio: ['pipe', 'pipe', 'inherit'] }).trim());
+  const workspaces = remoteWorkspaces();
+  const unmigrated = JSON.parse(services).filter(key => !workspaces.includes(key) || !stateList(key).length);
+  if (unmigrated.length) throw new Error(`No state in the workspaces of ${unmigrated.join(', ')}; keep the backups`);
+  const backups = workspaces.filter(isMigrationBackup);
+  summary(`### Migration backups\n\nEvery service has its own non-empty workspace.\n`);
+  for (const name of backups) {
+    terraform(['-chdir=infrastructure', 'workspace', 'delete', '-force', '-lock-timeout=5m', name], { stdio: ['ignore', 'inherit', 'inherit'] });
+    summary(`- deleted \`${name}\``);
+  }
+  if (!backups.length) summary('No backup workspaces left.');
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1]))).href) {
   const [command, argument] = process.argv.slice(2);
   if (command === 'list') list();
   else if (command === 'guard') guard(argument);
   else if (command === 'migrate') migrate(argument);
-  else throw new Error('Usage: terraform-workspaces.mjs list | guard <workspace> | migrate <all|key,...>');
+  else if (command === 'delete-backups') deleteBackups();
+  else throw new Error('Usage: terraform-workspaces.mjs list | guard <workspace> | migrate <all|key,...> | delete-backups');
 }
