@@ -69,8 +69,10 @@ locals {
       "wazuh" = {
         uptime_path = "/app/login"
         # A deploy restarts indexer, manager and dashboard in turn; the dashboard answers only
-        # after several minutes, so allow 10 minutes (20 x 30 s) before reporting it down
-        uptime_max_retries = 20
+        # after several minutes, so allow 10 minutes (10 x 60 s; the provider caps retries at 10)
+        # before reporting it down
+        uptime_max_retries    = 10
+        uptime_retry_interval = 60
       }
     } : replace("${key}.by.vincent", ".", "-") => value
   }
