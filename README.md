@@ -22,6 +22,14 @@ terraform -chdir=infrastructure output -json wger_oauth_reports_credentials
 Replacing `tls_private_key.idp_signing` invalidates every token wger has issued, so clients have to
 connect again.
 
+## Wazuh
+
+`infrastructure/services.tf` registers `wazuh.by.vincent.mahn.ke` (uptime check
+`/app/login`) for `mahn-ke/wazuh-by-vincent`, the Wazuh manager, indexer and
+dashboard. Its `renovate.json` groups the `wazuh/*` images and does not automerge
+them: manager, indexer and dashboard must stay on one version, and agents must not be
+newer than the manager.
+
 ## Hackertours tour ratings
 
 `infrastructure/services.tf` registers `ratings.hackertours.by.vincent.mahn.ke`
