@@ -2,6 +2,39 @@
 
 Sets up all repositories for this GitHub organization.
 
+## One Terraform workspace per service
+
+Each service in `infrastructure/services.tf` has its own Terraform state: a workspace named after
+its repository (for example `wazuh-by-vincent`) manages only that service
+(`infrastructure/workspaces.tf`). The default workspace manages what spans services
+(`infrastructure/shared.tf`). A plan then refreshes one service's resources instead of all 48
+(about 2,200 GitHub API calls, close to half of the token's hourly limit).
+
+`tools/terraform-workspaces.mjs list` decides what a deploy plans; the shared deploy template runs
+it and plans each workspace in parallel:
+
+| Change | Planned workspaces |
+|---|---|
+| A service's entry in `services.tf` (or its Renovate rules) | that service and `default` |
+| `shared.tf`, `modules/console_oauth`, `modules/wger_oauth` | `default` |
+| Anything else under `infrastructure/` (modules, providers, `workspaces.tf`) | every workspace |
+| Nothing under `infrastructure/` | `default` |
+
+Removing a service plans its workspace with an empty configuration, which deletes its repository.
+
+Before planning, `tools/terraform-workspaces.mjs guard <workspace>` refuses a workspace whose
+service is still in the default workspace: planning its empty workspace would recreate it.
+
+### Migrating the state
+
+The workflow "Migrate Terraform state to one workspace per service" moves services out of the
+default workspace. Run it with one service first (for example `wazuh-by-vincent`), then with `all`.
+For each service it moves the state locally, plans it against GitHub and only pushes it when the
+plan has no changes. A service whose plan differs stays in the default workspace and the run
+stops. The default workspace's state before each run is kept in workspace
+`migration-backup-<run id>`. Until every service is migrated, plans of the default workspace and of
+services not yet migrated fail on purpose.
+
 ## Removing a service
 
 Removing a service from `infrastructure/services.tf` deletes its repository when the deploy applies.
@@ -16,7 +49,7 @@ clean up without a deploy.
 
 ## wger OAuth client for reports
 
-`infrastructure/services.tf` (module `wger_oauth_reports`, `infrastructure/modules/wger_oauth`) lets
+`infrastructure/shared.tf` (module `wger_oauth_reports`, `infrastructure/modules/wger_oauth`) lets
 reports.by.vincent.mahn.ke read workouts from wger through wger's own OAuth2/OIDC provider. There is no
 wger Terraform provider, so Terraform only generates and distributes the credentials (`hashicorp/tls`,
 `hashicorp/random`):

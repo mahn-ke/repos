@@ -39,4 +39,6 @@ jobs:
           export ADOPT_GENERATED_STATE=true
           node tools/generated-config-delivery.mjs prepare
           terraform -chdir=infrastructure init -input=false
+          # GDQ's state is in its own workspace (infrastructure/workspaces.tf)
+          export TF_WORKSPACE=gdqreminder-by-vincent
           node tools/generated-config-delivery.mjs adopt-state

@@ -1,0 +1,58 @@
+# One-off: moves services from the default Terraform workspace into one workspace per service
+# (infrastructure/workspaces.tf). Each service's moved state is planned against GitHub first and only
+# pushed when that plan has no changes; a service whose plan differs is left untouched. The default
+# workspace's state before the run is kept in a workspace named migration-backup-<run id>.
+# State files hold secrets: they stay in the runner's temporary directory and are never uploaded.
+name: Migrate Terraform state to one workspace per service
+
+on:
+  workflow_dispatch:
+    inputs:
+      services:
+        description: 'Repository names to migrate, comma-separated, or "all"'
+        required: true
+        default: all
+
+concurrency:
+  group: ${{ github.repository }}-infrastructure-state
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      PGDATABASE: repos-infrastructure
+    steps:
+      - name: Expose GitHub environment as shell variables
+        env:
+          SECRETS_CONTEXT: ${{ toJson(secrets) }}
+        run: |
+          EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
+          to_envs() { jq -r "to_entries[] | \"\(.key)<<$EOF\n\(.value)\n$EOF\n\""; }
+          echo "$SECRETS_CONTEXT" | to_envs >> "$GITHUB_ENV"
+          echo "TF_PLUGIN_CACHE_DIR=$RUNNER_TEMP/terraform-plugins" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/terraform-plugins"
+
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+
+      - name: terraform init
+        run: |
+          for attempt in 1 2 3 4; do
+            terraform init -input=false && exit 0
+            [ "$attempt" -lt 4 ] && { echo "::warning::terraform init failed (attempt $attempt); retrying"; sleep $((attempt * 20)); }
+          done
+          exit 1
+        working-directory: infrastructure
+
+      - name: Migrate
+        env:
+          SERVICES: ${{ inputs.services }}
+        run: node tools/terraform-workspaces.mjs migrate "$SERVICES"
