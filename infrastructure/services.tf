@@ -68,6 +68,9 @@ locals {
       }
       "wazuh" = {
         uptime_path = "/app/login"
+        # A deploy restarts indexer, manager and dashboard in turn; the dashboard answers only
+        # after several minutes, so allow 10 minutes (20 x 30 s) before reporting it down
+        uptime_max_retries = 20
       }
     } : replace("${key}.by.vincent", ".", "-") => value
   }
@@ -310,8 +313,8 @@ resource "uptimekuma_monitor_http" "http_monitor" {
   name                       = "${each.key}.mahn.ke - HTTPS [TF]"
   url                        = "https://${each.key}.mahn.ke${lookup(each.value, "uptime_path", "")}"
   interval                   = 30
-  max_retries                = 5
-  retry_interval             = 30
+  max_retries                = lookup(each.value, "uptime_max_retries", 5)
+  retry_interval             = lookup(each.value, "uptime_retry_interval", 30)
   timeout                    = 24
   notification_ids           = [1]
   expiry_notification        = true
