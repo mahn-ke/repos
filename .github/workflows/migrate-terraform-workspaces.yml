@@ -12,6 +12,10 @@ on:
         description: 'Repository names to migrate, comma-separated, or "all"'
         required: true
         default: all
+      delete_backups:
+        description: 'Instead of migrating: delete the migration-backup-* workspaces (only once every service is migrated)'
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.repository }}-infrastructure-state
@@ -53,6 +57,11 @@ jobs:
         working-directory: infrastructure
 
       - name: Migrate
+        if: ${{ !inputs.delete_backups }}
         env:
           SERVICES: ${{ inputs.services }}
         run: node tools/terraform-workspaces.mjs migrate "$SERVICES"
+
+      - name: Delete migration backups
+        if: inputs.delete_backups
+        run: node tools/terraform-workspaces.mjs delete-backups

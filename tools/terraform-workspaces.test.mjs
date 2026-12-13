@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changedServices, classifyChanges, guardMessage, monitorKey, pendingInDefault, planWorkspaces, serviceAddresses, stateServiceKeys } from './terraform-workspaces.mjs';
+import { changedServices, isMigrationBackup, classifyChanges, guardMessage, monitorKey, pendingInDefault, planWorkspaces, serviceAddresses, stateServiceKeys } from './terraform-workspaces.mjs';
 
 const state = {
   resources: [
@@ -82,4 +82,11 @@ test('a service workspace is blocked while its service is still in default', () 
   assert.equal(guardMessage('a', ['module.general["a"].github_repository.repos'], []), null);
   assert.match(guardMessage('default', [], inDefault), /per-service resources/);
   assert.equal(guardMessage('default', [], ['module.wger_oauth_reports[0].random_password.client_secret']), null);
+});
+
+test('only migration backups are deleted', () => {
+  assert.equal(isMigrationBackup('migration-backup-49156600006'), true);
+  assert.equal(isMigrationBackup('default'), false);
+  assert.equal(isMigrationBackup('migration-backup-x'), false);
+  assert.equal(isMigrationBackup('wazuh-by-vincent'), false);
 });
