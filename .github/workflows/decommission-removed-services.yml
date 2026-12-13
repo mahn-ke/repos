@@ -1,0 +1,47 @@
+name: Decommission removed services on hetzner2
+
+# Removing a service from infrastructure/services.tf deletes its repository when the deploy applies.
+# This then removes what hetzner2 still serves or runs for it: NGINX vhost, certificate renewal, PEM
+# files, validation folder, runner checkout, containers (never volumes). See
+# Remove-OrphanedServices.ps1 in mahn-ke/.github for how an item counts as orphaned.
+on:
+  # After every successful deploy of this repository on main: clean up
+  workflow_run:
+    workflows: ["Deploy service, generate certificates, and update NGINX configuration"]
+    types: [completed]
+    branches: [main]
+  # Weekly drift report, changes nothing
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Archive and remove (otherwise only report)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: decommission-removed-services
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  decommission:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: hetzner2
+    steps:
+      - name: Checkout mahn-ke/.github to workflow
+        uses: actions/checkout@v7
+        with:
+          repository: mahn-ke/.github
+          path: workflow
+
+      # NGINX_HOME, CERT_HOME and ACME_HOME are set on the runner, as for the deploys
+      - name: Find leftovers of removed services (and remove them after a deploy)
+        shell: pwsh
+        env:
+          GITHUB_PAT: ${{ secrets.TF_VAR_GITHUB_PAT }}
+          APPLY: ${{ github.event_name == 'workflow_run' || inputs.apply == true }}
+        run: ./workflow/tools/Remove-OrphanedServices.ps1 -Apply:($env:APPLY -eq 'true')
