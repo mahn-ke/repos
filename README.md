@@ -2,6 +2,18 @@
 
 Sets up all repositories for this GitHub organization.
 
+## Removing a service
+
+Removing a service from `infrastructure/services.tf` deletes its repository when the deploy applies.
+`.github/workflows/decommission-removed-services.yml` then runs
+`Remove-OrphanedServices.ps1` (in `mahn-ke/.github`) on hetzner2. It archives the service's
+NGINX vhost, PEM files, validation folder and runner checkout to `C:\decommissioned\<date>`,
+cancels its certificate renewal, reloads NGINX if `nginx -t` passes and removes its containers.
+Volumes stay; storage-management's prune workflow deletes unused volumes after approval. An item
+only counts as orphaned if GitHub answers 404 for its repository, and more than 5 orphaned
+services in one run stop it. A weekly run (Mondays) only reports; run it by hand with `apply` to
+clean up without a deploy.
+
 ## wger OAuth client for reports
 
 `infrastructure/services.tf` (module `wger_oauth_reports`, `infrastructure/modules/wger_oauth`) lets
