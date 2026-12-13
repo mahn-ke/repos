@@ -79,6 +79,12 @@ dashboard. Its `renovate.json` groups the `wazuh/*` images and does not automerg
 them: manager, indexer and dashboard must stay on one version, and agents must not be
 newer than the manager.
 
+## Canarytokens
+
+`infrastructure/services.tf` registers `canarytokens.by.vincent.mahn.ke` (uptime check `/healthz`) for
+`mahn-ke/canarytokens-by-vincent`: decoy credentials for the bait `.env` that hetzner2's NGINX hands to
+scanners, and an SMTP listener that reports their use to Wazuh, which bans the user for good.
+
 ## Hackertours tour ratings
 
 `infrastructure/services.tf` registers `ratings.hackertours.by.vincent.mahn.ke`

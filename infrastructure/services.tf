@@ -74,6 +74,9 @@ locals {
         uptime_max_retries    = 10
         uptime_retry_interval = 60
       }
+      "canarytokens" = {
+        uptime_path = "/healthz"
+      }
     } : replace("${key}.by.vincent", ".", "-") => value
   }
   oauth_clients = {
