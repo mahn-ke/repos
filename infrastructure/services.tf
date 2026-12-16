@@ -66,9 +66,6 @@ locals {
       "editor.photos" = {
         uptime_path = "/healthz"
       }
-      "family.photos" = {
-        uptime_path = "/healthz"
-      }
       "wazuh" = {
         uptime_path = "/app/login"
         # A deploy restarts indexer, manager and dashboard in turn; the dashboard answers only
@@ -144,10 +141,7 @@ locals {
           "app.immich:///oauth-callback",
           "https://editor.photos.by.vincent.mahn.ke/auth/callback",
           # Local development of editor-photos-by-vincent (PORT=3024 APP_BASE_URL=http://localhost:3024)
-          "http://localhost:3024/auth/callback",
-          "https://family.photos.by.vincent.mahn.ke/auth/callback",
-          # Local development of family-photos-by-vincent (PORT=3025 APP_BASE_URL=http://localhost:3025)
-          "http://localhost:3025/auth/callback"
+          "http://localhost:3024/auth/callback"
         ]
       }
       "matrix" = {
@@ -199,7 +193,6 @@ locals {
     "multiplayer-hackertours-by-vincent" = 3022
     "ratings-hackertours-by-vincent"     = 3023
     "editor-photos-by-vincent"           = 3024
-    "family-photos-by-vincent"           = 3025
   }
   renovate_package_rules = {
     "cloud-by-vincent" = [{
