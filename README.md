@@ -79,6 +79,13 @@ dashboard. Its `renovate.json` groups the `wazuh/*` images and does not automerg
 them: manager, indexer and dashboard must stay on one version, and agents must not be
 newer than the manager.
 
+## Family tree
+
+`infrastructure/services.tf` registers `family.photos.by.vincent.mahn.ke` (uptime check `/healthz`,
+Node.js host port `3025`) for `mahn-ke/family-photos-by-vincent`. Like editor.photos it signs in
+through Immich's OAuth, so its callback (and `http://localhost:3025/auth/callback` for local
+development) is listed in the `photos` Keycloak client.
+
 ## Canarytokens
 
 `infrastructure/services.tf` registers `canarytokens.by.vincent.mahn.ke` (uptime check `/healthz`) for
