@@ -171,6 +171,17 @@ locals {
       "gamereleases" = {
         display_name = "Game Releases"
       }
+      # Admin page (/admin) of the wallpaper schedule; both run wallpapers-by-vincent's image.
+      "wallpapers" = {
+        display_name = "Wallpapers"
+        valid_redirect_urls = [
+          # Local development (PORT=3010 APP_BASE_URL=http://localhost:3010)
+          "http://localhost:3010/admin/callback"
+        ]
+      }
+      "teamsbg" = {
+        display_name = "Teams Background"
+      }
     } : "${replace(key, ".", "-")}-by-vincent" => value
   }
   nodejs = {
