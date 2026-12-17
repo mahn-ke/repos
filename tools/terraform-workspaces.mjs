@@ -39,11 +39,22 @@ export function changedServices(base, head) {
   return [...new Set([...Object.keys(base), ...Object.keys(head)])].filter(key => base[key] !== head[key]).sort();
 }
 
-export function planWorkspaces({ files, base, head }) {
+export const isMigrationBackup = name => /^migration-backup-\d+$/.test(name);
+
+// Workspaces that still hold state for a service no longer in services.tf. Only the run whose
+// commit range removes a service would plan it otherwise; if that run fails, or a later run is
+// started by hand (no base to compare), the service's repository and resources stay forever.
+export function orphanedWorkspaces(remote, head) {
+  return (remote || []).filter(name => name !== sharedWorkspace && !isMigrationBackup(name) && !(name in head)).sort();
+}
+
+export function planWorkspaces({ files, base, head, orphans = [] }) {
   const { all, services } = classifyChanges(files);
   let keys = [];
   if (all) keys = [...new Set([...Object.keys(base || {}), ...Object.keys(head)])].sort();
   else if (services) keys = changedServices(base, head);
+  // Planning an orphan destroys what is left of it; applying still needs the production approval
+  keys = [...new Set([...keys, ...orphans])].sort();
   // The default workspace is cheap (a few resources) and keeps one stable plan per run
   return [sharedWorkspace, ...keys.filter(key => key !== sharedWorkspace)];
 }
@@ -173,13 +184,33 @@ function list() {
     }
   }
   rmSync(work, { recursive: true, force: true });
-  const workspaces = planWorkspaces({ files, base: baseFingerprints, head: headFingerprints });
+  const orphans = removedServiceWorkspaces(headFingerprints);
+  const workspaces = planWorkspaces({ files, base: baseFingerprints, head: headFingerprints, orphans });
   const reason = !files ? 'no comparable base revision: every workspace'
     : all ? 'shared Terraform configuration changed: every workspace'
       : services ? 'services whose configuration changed' : 'no service changed';
-  summary(`### Terraform workspaces to plan\n\n${reason}\n\n${workspaces.map(workspace => `- \`${workspace}\``).join('\n')}`);
+  const removed = orphans === null ? '\n\nRemoved services were not checked: no access to the state backend.'
+    : orphans.length ? `\n\nRemoved services that still have state (their plan destroys it): ${orphans.map(key => `\`${key}\``).join(', ')}` : '';
+  summary(`### Terraform workspaces to plan\n\n${reason}${removed}\n\n${workspaces.map(workspace => `- \`${workspace}\``).join('\n')}`);
   output('workspaces', JSON.stringify(workspaces));
   output('generated_config_workspace', protectedRepository);
+}
+
+// Workspaces of removed services that still hold state; null without access to the state backend
+function removedServiceWorkspaces(head) {
+  if (!process.env.PGHOST && !process.env.PG_CONN_STR) return null;
+  // The pg state backend intermittently drops connections while many deploys run at once
+  for (let attempt = 1; ; attempt++) {
+    try {
+      terraform(['-chdir=infrastructure', 'init', '-input=false', '-no-color'], { stdio: ['ignore', 'ignore', 'inherit'] });
+      break;
+    } catch (error) {
+      if (attempt === 4) throw error;
+      console.log(`::warning::terraform init failed (attempt ${attempt}); retrying`);
+      execFileSync('sleep', [String(attempt * 20)]);
+    }
+  }
+  return orphanedWorkspaces(remoteWorkspaces(), head).filter(name => stateList(name).length);
 }
 
 const remoteWorkspaces = () => lines(terraform(['-chdir=infrastructure', 'workspace', 'list'])).map(name => name.replace(/^\*\s*/, ''));
@@ -306,8 +337,6 @@ function migrate(selection) {
   summary('| (shared, default) | re-indexed | no changes |\n\nEvery service has its own workspace now.');
   rmSync(work, { recursive: true, force: true });
 }
-
-export const isMigrationBackup = name => /^migration-backup-\d+$/.test(name);
 
 // Only when the migration is complete: the backups are the last copy of the single state
 function deleteBackups() {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changedServices, isMigrationBackup, classifyChanges, guardMessage, monitorKey, pendingInDefault, planWorkspaces, serviceAddresses, stateServiceKeys } from './terraform-workspaces.mjs';
+import { changedServices, isMigrationBackup, orphanedWorkspaces, classifyChanges, guardMessage, monitorKey, pendingInDefault, planWorkspaces, serviceAddresses, stateServiceKeys } from './terraform-workspaces.mjs';
 
 const state = {
   resources: [
@@ -89,4 +89,13 @@ test('only migration backups are deleted', () => {
   assert.equal(isMigrationBackup('default'), false);
   assert.equal(isMigrationBackup('migration-backup-x'), false);
   assert.equal(isMigrationBackup('wazuh-by-vincent'), false);
+});
+
+test('workspaces of removed services are planned even without a comparable base', () => {
+  const head = { a: '1', b: '2' };
+  assert.deepEqual(orphanedWorkspaces(['default', 'a', 'b', 'gone', 'migration-backup-123'], head), ['gone']);
+  assert.deepEqual(orphanedWorkspaces(null, head), []);
+  assert.deepEqual(planWorkspaces({ files: null, base: null, head, orphans: ['gone'] }), ['default', 'a', 'b', 'gone']);
+  assert.deepEqual(planWorkspaces({ files: ['README.md'], base: null, head, orphans: ['gone'] }), ['default', 'gone']);
+  assert.deepEqual(planWorkspaces({ files: ['infrastructure/services.tf'], base: { a: '1', b: '2', gone: '3' }, head, orphans: ['gone'] }), ['default', 'gone']);
 });
