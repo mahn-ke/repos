@@ -3,7 +3,7 @@
 
 provider "registry.terraform.io/breml/uptimekuma" {
   version     = "0.8.1"
-  constraints = "~> 0.8"
+  constraints = "~> 0.7"
   hashes = [
     "h1:/LRFiSu/Ko/2mFwli3nbAfVijzDqyxtjP01G0Uelf4o=",
     "h1:5d1adGuP5Ag6ip/wYOqizjyjZbODbNGq304DmCUO2hM=",
