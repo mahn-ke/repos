@@ -5,19 +5,7 @@ provider "registry.terraform.io/breml/uptimekuma" {
   version     = "0.8.1"
   constraints = "~> 0.7"
   hashes = [
-    "h1:/LRFiSu/Ko/2mFwli3nbAfVijzDqyxtjP01G0Uelf4o=",
-    "h1:5d1adGuP5Ag6ip/wYOqizjyjZbODbNGq304DmCUO2hM=",
-    "h1:B2r2qD6nGfVTgm+3L6tWqV4kelPvOB8eXcV7NyDy2uE=",
     "h1:BBwt3qAdlcYxw/F3kJdT5EYA/VUtdJgfpvlirOiMOng=",
-    "h1:H4ANldMJgoHWYox2yaLakm2uBAhVfrQ5aZzyIuOGO0A=",
-    "h1:MTQHoS52r/2+CwgrbTDr+ogAvuq1+g/o90tyCkgSAAQ=",
-    "h1:Mn/Jkt0dFHi+3bRN+z8Nezh3KrS6oVPYQrz+x65LSwY=",
-    "h1:VpdCLjE/DIBhcW+kbYveekQ2XDi/eWCdZCt5CWNVrLM=",
-    "h1:WR1Fdfal7VbHJRigcmYQTQA9wxRvXJmeVocKlCpq9b0=",
-    "h1:mJzOn5kByOZncr0VeFw0+nfFpgBNAzCC7DLRIM2dxx8=",
-    "h1:pGPb6JJYnO7K8w5Zb/3MeaBWSfcyWbfUsqaNWUHJoOM=",
-    "h1:qWCLsQ5EJj218JZ+ydEysvs/qwxm78GttoXf5EI7Pt4=",
-    "h1:rWcInQth5G3BYyX+x3Dx977fIzyAMp/JAwJaeC/JJ4g=",
     "zh:08b7bddc6ec24ea0ec4d3ba81a46a2115fce0f16beeb5ef3237fcba271092ac7",
     "zh:384abf828c0c9bdd867fa600849bbc8486890bcef51952d61e6ca41d3a241922",
     "zh:4ddcae03327e98139251f038f821aab6d9d26b4130a59cd3cbb03cd8144cbc98",
