@@ -54,7 +54,6 @@ locals {
         uptime_path = "/healthz"
       }
       "cccbib"         = {}
-      "mancala-client" = {}
       "crop"           = {}
       "forecast"       = {}
       "secrets"        = {}
@@ -193,7 +192,6 @@ locals {
     "slides-by-vincent"                  = 3009
     "wallpapers-by-vincent"              = 3010
     "kiosk-39c3-by-vincent"              = 3011
-    "mancala-client-by-vincent"          = 3012
     "crop-by-vincent"                    = 3013
     "teamsbg-by-vincent"                 = 3014
     "forecast-by-vincent"                = 3015
