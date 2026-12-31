@@ -53,16 +53,15 @@ locals {
       "ratings.hackertours" = {
         uptime_path = "/healthz"
       }
-      "cccbib"         = {}
-      "mancala-client" = {}
-      "crop"           = {}
-      "forecast"       = {}
-      "secrets"        = {}
-      "rcon"           = {}
-      "eurovision"     = {}
-      "prometheus"     = {}
-      "gdqreminder"    = {}
-      "multiworld"     = {}
+      "cccbib"      = {}
+      "crop"        = {}
+      "forecast"    = {}
+      "secrets"     = {}
+      "rcon"        = {}
+      "eurovision"  = {}
+      "prometheus"  = {}
+      "gdqreminder" = {}
+      "multiworld"  = {}
       "editor.photos" = {
         uptime_path = "/healthz"
       }
@@ -193,7 +192,6 @@ locals {
     "slides-by-vincent"                  = 3009
     "wallpapers-by-vincent"              = 3010
     "kiosk-39c3-by-vincent"              = 3011
-    "mancala-client-by-vincent"          = 3012
     "crop-by-vincent"                    = 3013
     "teamsbg-by-vincent"                 = 3014
     "forecast-by-vincent"                = 3015
