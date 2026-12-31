@@ -53,15 +53,15 @@ locals {
       "ratings.hackertours" = {
         uptime_path = "/healthz"
       }
-      "cccbib"         = {}
-      "crop"           = {}
-      "forecast"       = {}
-      "secrets"        = {}
-      "rcon"           = {}
-      "eurovision"     = {}
-      "prometheus"     = {}
-      "gdqreminder"    = {}
-      "multiworld"     = {}
+      "cccbib"      = {}
+      "crop"        = {}
+      "forecast"    = {}
+      "secrets"     = {}
+      "rcon"        = {}
+      "eurovision"  = {}
+      "prometheus"  = {}
+      "gdqreminder" = {}
+      "multiworld"  = {}
       "editor.photos" = {
         uptime_path = "/healthz"
       }
