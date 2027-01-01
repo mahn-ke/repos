@@ -62,6 +62,10 @@ locals {
       "prometheus"  = {}
       "gdqreminder" = {}
       "multiworld"  = {}
+      # Not a website: a game server running natively on hetzner2
+      "minecraft" = {
+        skip_uptime_check = true
+      }
       "editor.photos" = {
         uptime_path = "/healthz"
       }
