@@ -53,15 +53,19 @@ locals {
       "ratings.hackertours" = {
         uptime_path = "/healthz"
       }
-      "cccbib"      = {}
-      "crop"        = {}
-      "forecast"    = {}
-      "secrets"     = {}
-      "rcon"        = {}
-      "eurovision"  = {}
-      "prometheus"  = {}
-      "gdqreminder" = {}
-      "multiworld"  = {}
+      "cccbib" = {}
+      "crop"   = {}
+      "forecast" = {
+        uptime_path = "/healthz"
+      }
+      "secrets"    = {}
+      "rcon"       = {}
+      "eurovision" = {}
+      "prometheus" = {}
+      "gdqreminder" = {
+        uptime_path = "/metrics"
+      }
+      "multiworld" = {}
       # Not a website: a game server running natively on hetzner2
       "minecraft" = {
         skip_uptime_check = true
