@@ -53,3 +53,18 @@ output "wger_oauth_reports_credentials" {
   value       = one(module.wger_oauth_reports[*].client_credentials)
   sensitive   = true
 }
+
+# RCON password of the Minecraft server. Managed in that service's own workspace, because the secret
+# needs its repository to exist first; kept in this file so that changing it does not plan every workspace.
+resource "random_password" "minecraft_rcon" {
+  count   = terraform.workspace == "minecraft-by-vincent" ? 1 : 0
+  length  = 48
+  special = false
+}
+
+resource "github_actions_secret" "minecraft_rcon_password" {
+  count           = terraform.workspace == "minecraft-by-vincent" ? 1 : 0
+  repository      = module.general["minecraft-by-vincent"].repository_name
+  secret_name     = "RCON_PASSWORD"
+  plaintext_value = random_password.minecraft_rcon[0].result
+}
