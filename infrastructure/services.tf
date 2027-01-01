@@ -69,6 +69,8 @@ locals {
       # Not a website: a game server running natively on hetzner2
       "minecraft" = {
         skip_uptime_check = true
+        # Repositories that get the server's RCON password (shared.tf)
+        rcon_clients = ["rcon-by-vincent"]
       }
       "editor.photos" = {
         uptime_path = "/healthz"
@@ -188,6 +190,14 @@ locals {
       }
       "teamsbg" = {
         display_name = "Teams Background"
+      }
+      # Admin page (/admin) of the Minecraft allowlist
+      "rcon" = {
+        display_name = "Minecraft Allowlist"
+        valid_redirect_urls = [
+          # Local development (PORT=3016 APP_BASE_URL=http://localhost:3016)
+          "http://localhost:3016/admin/callback"
+        ]
       }
     } : "${replace(key, ".", "-")}-by-vincent" => value
   }

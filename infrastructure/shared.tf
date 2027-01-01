@@ -68,3 +68,11 @@ resource "github_actions_secret" "minecraft_rcon_password" {
   secret_name     = "RCON_PASSWORD"
   plaintext_value = random_password.minecraft_rcon[0].result
 }
+
+# Services that send commands to the Minecraft server
+resource "github_actions_secret" "minecraft_rcon_client_password" {
+  for_each        = toset(terraform.workspace == "minecraft-by-vincent" ? local.subdomains["minecraft-by-vincent"].rcon_clients : [])
+  repository      = each.key
+  secret_name     = "RCON_PASSWORD"
+  plaintext_value = random_password.minecraft_rcon[0].result
+}
